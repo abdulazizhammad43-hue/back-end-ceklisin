@@ -1,0 +1,76 @@
+// Prisma schema for skripsi-backend
+//
+// Client is generated into node_modules/@prisma/client
+// Run: npx prisma generate
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// PostgreSQL connection (set via prisma.config.ts using DATABASE_URL)
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectStatus {
+  ON_PROGRESS
+  COMPLETED
+}
+
+enum DefectType {
+  KOLUM
+  BALOK
+  PLAT
+}
+
+enum AttachmentType {
+  BEFORE
+  AFTER
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Project {
+  id             String        @id
+  name           String
+  owner          String
+  status         ProjectStatus @default(ON_PROGRESS)
+  defectType     DefectType
+  floor          Int
+  zone           String
+  asDetail       String
+  progress       Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  timerHours     Int?
+  photoBeforeUrl String?
+  photoAfterUrl  String?
+  attachments    Attachment[]
+
+  @@index([status])
+  @@index([defectType])
+  @@index([floor])
+}
+
+model Attachment {
+  id            String          @id @default(uuid())
+  projectId     String
+  project       Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url           String
+  type          AttachmentType
+  withTimestamp Boolean         @default(true)
+  tsFormat      String?
+  tsPosition    String?
+  atISO         DateTime?
+  createdAt     DateTime        @default(now())
+
+  @@index([projectId])
+  @@index([type])
+}
